@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "PriorityEngine - demonstração",
+    "description": "Exemplos das APIs independentes de manutenção e backlog. Inicie as duas aplicações antes de executar as requisições.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "maintenanceUrl", "value": "http://localhost:8081" },
+    { "key": "backlogUrl", "value": "http://localhost:8082" }
+  ],
+  "item": [
+    {
+      "name": "Maintenance API",
+      "item": [
+        {
+          "name": "Obter exemplo de manutenção",
+          "request": { "method": "GET", "url": "{{maintenanceUrl}}/api/maintenance/examples" }
+        },
+        {
+          "name": "Priorizar chamados",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"weights\": {\"severity\": 50, \"affectedPeople\": 30, \"waitingHours\": 20},\n  \"items\": [\n    {\"id\": \"M1\", \"title\": \"Laboratório sem energia\", \"severity\": 5, \"affectedPeople\": 80, \"waitingHours\": 6, \"open\": true},\n    {\"id\": \"M2\", \"title\": \"Projetor com defeito\", \"severity\": 3, \"affectedPeople\": 40, \"waitingHours\": 24, \"open\": true},\n    {\"id\": \"M3\", \"title\": \"Ar-condicionado\", \"severity\": 2, \"affectedPeople\": 30, \"waitingHours\": 48, \"open\": true},\n    {\"id\": \"M4\", \"title\": \"Rede reparada\", \"severity\": 5, \"affectedPeople\": 100, \"waitingHours\": 48, \"open\": false}\n  ]\n}" },
+            "url": "{{maintenanceUrl}}/api/maintenance/prioritize",
+            "description": "Esperado: M1, M2 e M3 nessa ordem; M4 excluído."
+          }
+        },
+        {
+          "name": "Alterar peso da espera",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"weights\": {\"severity\": 1, \"affectedPeople\": 1, \"waitingHours\": 100},\n  \"items\": [\n    {\"id\": \"M1\", \"title\": \"Laboratório sem energia\", \"severity\": 5, \"affectedPeople\": 80, \"waitingHours\": 6, \"open\": true},\n    {\"id\": \"M2\", \"title\": \"Projetor com defeito\", \"severity\": 3, \"affectedPeople\": 40, \"waitingHours\": 24, \"open\": true},\n    {\"id\": \"M3\", \"title\": \"Ar-condicionado\", \"severity\": 2, \"affectedPeople\": 30, \"waitingHours\": 48, \"open\": true},\n    {\"id\": \"M4\", \"title\": \"Rede reparada\", \"severity\": 5, \"affectedPeople\": 100, \"waitingHours\": 48, \"open\": false}\n  ]\n}" },
+            "url": "{{maintenanceUrl}}/api/maintenance/prioritize",
+            "description": "Com os mesmos chamados e maior peso da espera, M3 passa ao primeiro lugar."
+          }
+        },
+        {
+          "name": "Rejeitar peso inválido",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"weights\": {\"severity\": 0, \"affectedPeople\": 30, \"waitingHours\": 20}, \"items\": []}" },
+            "url": "{{maintenanceUrl}}/api/maintenance/prioritize",
+            "description": "Esperado: HTTP 400, pois o peso deve ser positivo."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Backlog API",
+      "item": [
+        {
+          "name": "Obter exemplo de backlog",
+          "request": { "method": "GET", "url": "{{backlogUrl}}/api/backlog/examples" }
+        },
+        {
+          "name": "Priorizar tarefas",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"weights\": {\"impact\": 40, \"effort\": 20, \"deadline\": 40},\n  \"items\": [\n    {\"id\": \"B1\", \"title\": \"Corrigir falha de login\", \"impact\": 5, \"effort\": 2, \"daysUntilDeadline\": 1, \"blocked\": false},\n    {\"id\": \"B2\", \"title\": \"Exportar relatório\", \"impact\": 4, \"effort\": 3, \"daysUntilDeadline\": 15, \"blocked\": false},\n    {\"id\": \"B3\", \"title\": \"Alterar tema visual\", \"impact\": 2, \"effort\": 7, \"daysUntilDeadline\": 30, \"blocked\": false},\n    {\"id\": \"B4\", \"title\": \"Integração bloqueada\", \"impact\": 5, \"effort\": 1, \"daysUntilDeadline\": 0, \"blocked\": true}\n  ]\n}" },
+            "url": "{{backlogUrl}}/api/backlog/prioritize",
+            "description": "Esperado: B1, B2 e B3 nessa ordem; B4 excluída."
+          }
+        },
+        {
+          "name": "Comparar tarefas com peso maior no impacto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"weights\": {\"impact\": 100, \"effort\": 1, \"deadline\": 1},\n  \"items\": [\n    {\"id\": \"A\", \"title\": \"Alto impacto\", \"impact\": 5, \"effort\": 10, \"daysUntilDeadline\": 0, \"blocked\": false},\n    {\"id\": \"B\", \"title\": \"Baixo esforço\", \"impact\": 1, \"effort\": 1, \"daysUntilDeadline\": 30, \"blocked\": false}\n  ]\n}" },
+            "url": "{{backlogUrl}}/api/backlog/prioritize",
+            "description": "Esperado: A em primeiro lugar. Compare com a próxima requisição."
+          }
+        },
+        {
+          "name": "Comparar tarefas com peso maior no esforço",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"weights\": {\"impact\": 1, \"effort\": 100, \"deadline\": 1},\n  \"items\": [\n    {\"id\": \"A\", \"title\": \"Alto impacto\", \"impact\": 5, \"effort\": 10, \"daysUntilDeadline\": 0, \"blocked\": false},\n    {\"id\": \"B\", \"title\": \"Baixo esforço\", \"impact\": 1, \"effort\": 1, \"daysUntilDeadline\": 30, \"blocked\": false}\n  ]\n}" },
+            "url": "{{backlogUrl}}/api/backlog/prioritize",
+            "description": "Com as mesmas tarefas e maior peso do esforço, B passa ao primeiro lugar."
+          }
+        },
+        {
+          "name": "Rejeitar peso inválido",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"weights\": {\"impact\": 0, \"effort\": 20, \"deadline\": 40}, \"items\": []}" },
+            "url": "{{backlogUrl}}/api/backlog/prioritize",
+            "description": "Esperado: HTTP 400, pois o peso deve ser positivo."
+          }
+        }
+      ]
+    }
+  ]
+}
